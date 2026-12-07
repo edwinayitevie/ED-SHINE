@@ -52,7 +52,8 @@ const [confirmNewPassword, setConfirmNewPassword] = useState('')
   const [bookings, setBookings] = useState([])
   const [bookingsLoading, setBookingsLoading] = useState(false)
   const [updatingBookingId, setUpdatingBookingId] = useState(null)
-
+const [contactRequests, setContactRequests] = useState([])
+const [contactRequestsLoading, setContactRequestsLoading] = useState(false)
 
 const services = [
   // Construction and Building
@@ -200,7 +201,66 @@ const services = [
 
     setBookingsLoading(false)
   }
+const fetchContactRequests = async () => {
+  setContactRequestsLoading(true)
 
+  const { data, error } = await supabase
+    .from('contact_requests')
+    .select('*')
+    .order('created_at', { ascending: false })
+
+  if (error) {
+    setAdminError('Could not load contact requests: ' + error.message)
+  } else {
+    setContactRequests(data || [])
+  }
+
+  setContactRequestsLoading(false)
+};
+
+const sendArtisanContact = (request) => {
+  const customerPhone = request.customer_phone
+    .replace(/\D/g, '')
+    .replace(/^0/, '233')
+const markContactShared = async (request) => {
+  const { error } = await supabase
+    .from('contact_requests')
+    .update({
+      status: 'shared',
+      reviewed_at: new Date().toISOString()
+    })
+    .eq('id', request.id)
+
+  if (error) {
+    alert('Could not update status: ' + error.message)
+  } else {
+    setContactRequests((current) =>
+      current.map((item) =>
+        item.id === request.id
+          ? { ...item, status: 'shared' }
+          : item
+      )
+    )
+
+    alert('Contact request marked as shared!')
+  }
+}
+  const message = `Hello ${request.customer_name},
+
+Thank you for using ED-SHINE!
+
+Here are the artisan details you requested:
+
+Artisan: ${request.artisan_name}
+Service: ${request.service_description}
+Contact Number: ${request.artisan_phone}
+
+Thank you for choosing ED-SHINE!`
+
+  const whatsappLink = `https://wa.me/${customerPhone}?text=${encodeURIComponent(message)}`
+
+  window.open(whatsappLink, '_blank')
+}
   // Check existing login session
  // Check existing login session
 useEffect(() => {
@@ -494,7 +554,30 @@ const handleForgotPassword = async () => {
 
     return matchesSearch && matchesLocation
   })
+const requestArtisanContact = async (artisan) => {
+  const customerName = window.prompt('Enter your name:')
+  if (!customerName) return
 
+  const customerPhone = window.prompt('Enter your phone number:')
+  if (!customerPhone) return
+
+  const { error } = await supabase
+    .from('contact_requests')
+    .insert([{
+      artisan_id: String(artisan.id),
+      artisan_name: artisan.business_name,
+      artisan_phone: artisan.phone,
+      customer_name: customerName,
+      customer_phone: customerPhone,
+      service_description: artisan.skill
+    }])
+
+  if (error) {
+    alert('Request failed: ' + error.message)
+  } else {
+    alert('Your contact request has been sent to ED-SHINE successfully!')
+  }
+}
   return (
     <div className="app">
 <header>
@@ -614,7 +697,9 @@ const handleForgotPassword = async () => {
             <button type="button" onClick={fetchBookings}>
               Refresh Bookings
             </button>
-
+<button type="button" onClick={fetchContactRequests}>
+  Refresh Contact Requests
+</button>
             <button type="button" onClick={handleAdminLogout}>
               Sign Out
             </button>
@@ -638,7 +723,40 @@ const handleForgotPassword = async () => {
             </p>
 
             <hr />
+<hr />
 
+<h3>Customer Contact Requests</h3>
+
+{contactRequestsLoading ? (
+  <p>Loading contact requests...</p>
+) : contactRequests.length === 0 ? (
+  <p>No contact requests found. Click Refresh Contact Requests.</p>
+) : (
+  contactRequests.map((request) => (
+    <div className="artisan-card" key={request.id}>
+      <h4>Customer: {request.customer_name}</h4>
+      <p><strong>Customer Phone:</strong> {request.customer_phone}</p>
+      <p><strong>Artisan:</strong> {request.artisan_name}</p>
+      <p><strong>Artisan Phone:</strong> {request.artisan_phone}</p>
+      <p><strong>Service:</strong> {request.service_description}</p>
+      <p><strong>Status:</strong> {request.status}</p><button
+  type="button"
+  onClick={() => sendArtisanContact(request)}
+>
+  Send Artisan Contact on WhatsApp<button
+  type="button"
+  onClick={() => markContactShared(request)}
+  disabled={request.status === 'shared'}
+>
+  {request.status === 'shared' ? 'Contact Shared ✓' : 'Mark as Contact Shared'}
+</button>
+
+</button>
+
+      <p><strong>Date:</strong> {new Date(request.created_at).toLocaleString()}</p>
+    </div>
+  ))
+)}
             <h3>Customer Bookings</h3>
 
             {adminError && <p>{adminError}</p>}
@@ -888,14 +1006,12 @@ const handleForgotPassword = async () => {
                   </button>
 
                   <br />
+<button onClick={() => requestArtisanContact(artisan)}>
+  Request Artisan Contact
+</button>
 
-<a
-  href={`https://wa.me/${artisan.phone.replace(/\D/g, '').replace(/^0/, '233')}`}
-  target="_blank"
-  rel="noopener noreferrer"
->
                     <button>Contact Artisan</button>
-                  </a>
+                  
                 </div>
               ))}
             </div>
