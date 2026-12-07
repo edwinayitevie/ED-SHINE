@@ -182,7 +182,19 @@ const services = [
 
     setLoading(false)
   }
+const updateArtisanStatus = async (artisanId, newStatus) => {
+  const { error } = await supabase
+    .from('artisans')
+    .update({ status: newStatus })
+    .eq('id', artisanId)
 
+  if (error) {
+    alert('Could not update artisan: ' + error.message)
+  } else {
+    alert(`Artisan ${newStatus} successfully!`)
+    fetchArtisans()
+  }
+}
   // Fetch customer bookings
   const fetchBookings = async () => {
     setBookingsLoading(true)
@@ -491,7 +503,8 @@ const handleForgotPassword = async () => {
       location: artisanLocation,
       experience,
       phone,
-      description
+    description,
+status: 'pending'
     }])
 
     setSaving(false)
@@ -552,7 +565,11 @@ const handleForgotPassword = async () => {
       location === 'All Greater Accra' ||
       (artisan.location || '').toLowerCase().includes(location.toLowerCase())
 
-    return matchesSearch && matchesLocation
+return (
+  artisan.status === 'approved' &&
+  matchesSearch &&
+  matchesLocation
+)
   })
 const requestArtisanContact = async (artisan) => {
   const customerName = window.prompt('Enter your name:')
@@ -711,7 +728,20 @@ const requestArtisanContact = async (artisan) => {
             <p><strong>Total Registered Artisans:</strong> {artisans.length}</p>
 
             <p><strong>Total Customer Bookings:</strong> {bookings.length}</p>
+<p>
+  <strong>Approved Artisans:</strong>{' '}
+  {artisans.filter((a) => a.status === 'approved').length}
+</p>
 
+<p>
+  <strong>Pending Artisan Approvals:</strong>{' '}
+  {artisans.filter((a) => a.status === 'pending').length}
+</p>
+
+<p>
+  <strong>Declined Artisans:</strong>{' '}
+  {artisans.filter((a) => a.status === 'declined').length}
+</p>
             <p>
               <strong>Pending Bookings:</strong>{' '}
               {bookings.filter((b) => b.status === 'pending').length}
@@ -837,7 +867,26 @@ const requestArtisanContact = async (artisan) => {
 
                   <p><strong>Phone:</strong> {artisan.phone}</p>
 
-                  <p><strong>Experience:</strong> {artisan.experience}</p>
+                  <p><strong>Experience:</strong> {artisan.experience}</p><p><strong>Approval Status:</strong> {artisan.status}</p>
+
+{artisan.status === 'pending' && (
+  <>
+    <button
+      type="button"
+      onClick={() => updateArtisanStatus(artisan.id, 'approved')}
+    >
+      Approve Artisan
+    </button>
+
+    <button
+      type="button"
+      onClick={() => updateArtisanStatus(artisan.id, 'declined')}
+    >
+      Decline Artisan
+    </button>
+  </>
+)}
+
                 </div>
               ))
             )}
