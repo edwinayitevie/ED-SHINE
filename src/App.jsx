@@ -499,7 +499,11 @@ const handleForgotPassword = async () => {
     <div className="app">
 <header>
       <p>Admin status: {checkingAdmin ? 'Checking...' : profileRole || 'Not detected'}</p>
-        <h1>ED-SHINE</h1>
+<img
+  src="/ed-shine-logo.png"
+  alt="ED-SHINE Logo"
+  className="app-logo"
+/>
         <p>Find trusted artisans around Greater Accra.</p>
 
         <button onClick={() => setShowRegistration(true)}>

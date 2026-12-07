@@ -160,4 +160,10 @@ footer {
   main {
     margin: 20px auto;
   }
+}.app-logo {
+  width: 180px;
+  max-width: 80%;
+  height: auto;
+  display: block;
+  margin: 0 auto 15px;
 }
