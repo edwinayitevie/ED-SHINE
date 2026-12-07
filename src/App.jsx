@@ -53,11 +53,111 @@ const [confirmNewPassword, setConfirmNewPassword] = useState('')
   const [bookingsLoading, setBookingsLoading] = useState(false)
   const [updatingBookingId, setUpdatingBookingId] = useState(null)
 
-  const services = [
-    'Plumber', 'Electrician', 'Carpenter', 'Painter',
-    'Mason', 'Welder', 'Tiler', 'AC Technician'
-  ]
 
+const services = [
+  // Construction and Building
+  'Mason',
+  'Bricklayer',
+  'Carpenter',
+  'Roofer',
+  'Tiler',
+  'Plasterer',
+  'Painter',
+  'POP Installer',
+  'Ceiling Installer',
+  'Welder',
+  'Steel Bender',
+  'Glazier (Glass Installer)',
+  'Aluminium Fabricator',
+  'Paving Stone Installer',
+  'Concrete Worker',
+
+  // Electrical and Electronics
+  'Electrician',
+  'Solar Panel Installer',
+  'CCTV Installer',
+  'Electric Fence Installer',
+  'Generator Technician',
+  'Electrical Appliance Repairer',
+  'Electronics Technician',
+  'Satellite Dish Installer',
+  'Security Alarm Technician',
+
+  // Plumbing and Water
+  'Plumber',
+  'Borehole Driller',
+  'Water Pump Technician',
+  'Water Tank Installer',
+  'Drainage Technician',
+  'Pipe Fitter',
+  'Water Heater Technician',
+
+  // Air Conditioning and Refrigeration
+  'AC Technician',
+  'Refrigerator Repairer',
+  'Freezer Technician',
+  'Cold Room Technician',
+  'Ventilation Technician',
+
+  // Automotive
+  'Auto Mechanic',
+  'Auto Electrician',
+  'Car Sprayer',
+  'Panel Beater',
+  'Tyre Technician',
+  'Car Wash Operator',
+  'Vehicle Diagnostic Technician',
+  'Vulcanizer',
+  'Motorcycle Mechanic',
+
+  // Furniture and Interior
+  'Furniture Maker',
+  'Upholsterer',
+  'Furniture Repairer',
+  'Interior Decorator',
+  'Kitchen Cabinet Installer',
+  'Wardrobe Installer',
+  'Curtain and Blinds Installer',
+
+  // Beauty and Personal Care
+  'Hairdresser',
+  'Barber',
+  'Makeup Artist',
+  'Nail Technician',
+  'Massage Therapist',
+  'Tattoo Artist',
+
+  // Fashion and Textile
+  'Tailor',
+  'Fashion Designer',
+  'Seamstress',
+  'Shoe Maker',
+  'Shoe Repairer',
+  'Leather Worker',
+  'Embroidery Specialist',
+
+  // Cleaning and Maintenance
+  'Professional Cleaner',
+  'Fumigation Specialist',
+  'Pest Control Technician',
+  'Gardener',
+  'Landscaper',
+  'Swimming Pool Technician',
+  'Housekeeper',
+
+  // Technology
+  'Computer Technician',
+  'Phone Repair Technician',
+  'CCTV Technician',
+  'Network Technician',
+  'Printer Repair Technician',
+  'Graphic Designer',
+  'Photographer',
+  'Signage Maker',
+
+  // Additional
+  'Other'
+]
   const areas = [
     'Tema', 'Ashaiman', 'Afienya', 'Dawhenya',
     'Prampram', 'Spintex', 'Madina', 'Adenta',
