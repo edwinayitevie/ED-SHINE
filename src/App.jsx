@@ -885,7 +885,11 @@ const handleForgotPassword = async () => {
 
                   <br />
 
-                  <a href={`tel:${artisan.phone}`}>
+<a
+  href={`https://wa.me/${artisan.phone.replace(/\D/g, '').replace(/^0/, '233')}`}
+  target="_blank"
+  rel="noopener noreferrer"
+>
                     <button>Contact Artisan</button>
                   </a>
                 </div>
